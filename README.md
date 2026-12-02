@@ -58,7 +58,7 @@ The tree for `?- first_child(tom, C).` ([examples/cut.sld](examples/cut.sld)). T
     | {C |-> bob}
     ?- !.                       @c
       | !
-      ?- true.                  {C |-> bob}
+      ?- .                      {C |-> bob}
     | pruned parent/2 #2        by @c
   | pruned first_child/2 #2     by @c
 ```
@@ -110,7 +110,7 @@ The program is read with its `op/3` directives, and the tree with the resulting 
 `sldcheck --tree TREE.sld` prints
 
 ```json
-{"version":"0.5.0.0","tree":Node,"negations":[Node],"diagnostics":[]}
+{"version":"0.6.0.0","tree":Node,"negations":[Node],"diagnostics":[]}
 ```
 
 `tree` is the query's tree, with every `@name` reference replaced by the tree it names, as if it had been written in one piece. `negations` are the other trees, the ones negations use, each with its `name`. For a syntax error `tree` is `null` and `diagnostics` has the error (exit status 2); the problems that references can have (an unknown name, a tree that contains itself) are there too, and the step keeps its `ref`.

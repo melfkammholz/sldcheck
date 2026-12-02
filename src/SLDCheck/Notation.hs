@@ -13,7 +13,7 @@
 -- >     | builtin
 -- >     ?- !.                      @c
 -- >       | !
--- >       ?- true.                 {M |-> 5}
+-- >       ?- .                     {M |-> 5}
 -- >   | pruned max/3 #2            by @c
 --
 -- The parser only reads the notation.  Whether the tree is a correct SLD
@@ -141,8 +141,12 @@ node = do
   pos <- position
   n   <- column
   _   <- tok (try (string "?-")) <?> "a node (\"?-\")"
-  (g, gEnd) <- termEnding 1200 <?> "a goal"
-  endDotAfter "the goal" gEnd
+  -- @?- .@ is the empty goal
+  empty <- option False (True <$ endDot)
+  g <- if empty then pure emptyGoal else do
+         (g, gEnd) <- termEnding 1200 <?> "a goal"
+         endDotAfter "the goal" gEnd
+         pure g
   name <- optionMaybe atName
   ans  <- optionMaybe subst
   steps <- stepsBelow n

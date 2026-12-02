@@ -256,7 +256,7 @@ walk :: Env -> Ctx -> ANode -> W ()
 walk env cx an = do
   when (hasAnon goalT && not (envAnon env)) $ anonymous pos
   when (not (null lits) && isJust (nodeAnswer n)) $
-    err "E006" pos "an answer can only be stated at a proven node (goal `true`); this node still has goals left"
+    err "E006" pos "an answer can only be stated at a proven node (`?- .`); this node still has goals left"
   case lits of
     []            -> success
     sel : rest
@@ -301,7 +301,9 @@ hasAnon t = case t of
 -- Messages
 
 q :: Term -> String
-q t = "`" ++ showT t ++ "`"
+q t
+  | t == emptyGoal = "the empty goal `?- .`"
+  | otherwise      = "`" ++ showT t ++ "`"
 
 qGoal :: [Term] -> String
 qGoal = q . goalFromLits

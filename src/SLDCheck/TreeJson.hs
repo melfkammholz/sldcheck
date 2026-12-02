@@ -1,6 +1,6 @@
 -- | The tree as JSON, for tools that draw it: @sldcheck --tree@.
 --
--- > { "version": "0.5.0.0",
+-- > { "version": "0.6.0.0",
 -- >   "tree":      Node | null,       -- the query's tree, references replaced by the trees they name
 -- >   "negations": [Node],            -- the other trees, each with its "name"
 -- >   "diagnostics": [...] }          -- syntax errors (then there is no tree) and the problems with references

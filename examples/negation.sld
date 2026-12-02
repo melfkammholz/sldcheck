@@ -8,7 +8,7 @@
   | {C |-> liz}
   ?- \+ has_child(liz).
     | \+ @t2
-    ?- true.                    {C |-> liz}
+    ?- .                        {C |-> liz}
 
 ?- has_child(bob).              @t1
   | has_child(X1) :- parent(X1, _1), !.
@@ -18,7 +18,7 @@
     | {_1 |-> ann}
     ?- !.                       @c1
       | !
-      ?- true.                  {}
+      ?- .                      {}
 
 ?- has_child(liz).              @t2
   | has_child(X2) :- parent(X2, _2), !.

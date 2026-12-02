@@ -5,7 +5,7 @@
   ?- parent(tom, W).
     | parent(tom, bob).
     | {W |-> bob}
-    ?- true.                                 {W |-> bob}
+    ?- .                                     {W |-> bob}
   | ancestor(X2, Y2) :- parent(X2, Z2), ancestor(Z2, Y2).
   | {X2 |-> tom, Y2 |-> W}
   ?- parent(tom, Z2), ancestor(Z2, W).
@@ -17,10 +17,10 @@
       ?- parent(bob, W).
         | parent(bob, ann).
         | {W |-> ann}
-        ?- true.                             {W |-> ann}
+        ?- .                                 {W |-> ann}
         | parent(bob, pat).
         | {W |-> pat}
-        ?- true.                             {W |-> pat}
+        ?- .                                 {W |-> pat}
       | ancestor(X4, Y4) :- parent(X4, Z4), ancestor(Z4, Y4).
       | {X4 |-> bob, Y4 |-> W}
       ?- parent(bob, Z4), ancestor(Z4, W).

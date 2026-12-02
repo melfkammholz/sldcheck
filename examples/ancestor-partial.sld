@@ -4,4 +4,4 @@
   ?- parent(tom, W).
     | parent(tom, bob).
     | {W |-> bob}
-    ?- true.                                 {W |-> bob}
+    ?- .                                     {W |-> bob}

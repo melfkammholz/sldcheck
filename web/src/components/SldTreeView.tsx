@@ -534,7 +534,7 @@ const KINDS: Record<SldBox['kind'], { fill: string; stroke: string; drop: string
 
 /** The literal the selection function picks next: the leftmost one, up to the first comma outside brackets. */
 function selected(goal: string): [string, string] | null {
-  if (!goal.startsWith('?- ') || goal === '?- true.') return null;
+  if (!goal.startsWith('?- ') || goal === '?- .') return null;
   const body = goal.slice(3);
   let depth = 0;
   for (let i = 0; i < body.length; i++) {

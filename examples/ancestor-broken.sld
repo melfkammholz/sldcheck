@@ -6,7 +6,7 @@
   ?- parent(tom, W).
     | parent(tom, bob).
     | {W |-> bob}
-    ?- true.                                 {W |-> bob}
+    ?- .                                     {W |-> bob}
   | ancestor(X2, W) :- parent(X2, Z2), ancestor(Z2, W).      % BUG 2: W is a variable of the query, not a fresh one
   | {X2 |-> tom}
   ?- parent(tom, Z2), ancestor(Z2, W).
@@ -18,7 +18,7 @@
       ?- parent(bob, W).
         | parent(bob, ann).
         | {W |-> ann}
-        ?- true.                             {W |-> pat}   % BUG 5: the answer is {W |-> ann}
+        ?- .                                 {W |-> pat}   % BUG 5: the answer is {W |-> ann}
                                                      % BUG 3: the branch for parent(bob, pat) is missing
       | ancestor(X4, Y4) :- parent(X4, Z4), ancestor(Z4, Y4).
       | {X4 |-> bob, Y4 |-> W}

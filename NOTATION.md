@@ -10,7 +10,7 @@ A text format for SLD trees of Prolog programs, as drawn by hand: nodes are goal
     | builtin
     ?- !.                      @c
       | !
-      ?- true.                 {M |-> 5}
+      ?- .                     {M |-> 5}
   | pruned max/3 #2            by @c
 ```
 
@@ -38,9 +38,9 @@ Goals and rules are ordinary Prolog. The one difference is that `|` is not an op
 ?- goal.            @name       {X |-> t, ...}
 ```
 
-- The **goal** is a Prolog term, usually a conjunction. The goal `true` is the empty goal: the query is proven there.
+- The **goal** is a Prolog term, usually a conjunction. The empty goal is written `?- .`: the query is proven there. `?- true.` is not the empty goal but a goal like any other: the built-in `true` is selected with `| builtin`, and its child is `?- .`.
 - The optional **name** `@name` (letters, digits, underscore) is how other parts of the file refer to the node. Names are unique in the file.
-- An optional **answer** `{...}` may follow, at a proven node (goal `true`) only. It is the composition of the substitutions on the branch, restricted to the variables of the query, without the bindings that do nothing. The checker verifies it. Without an answer you get a warning (an error with `--require-answers`).
+- An optional **answer** `{...}` may follow, at a proven node (`?- .`) only. It is the composition of the substitutions on the branch, restricted to the variables of the query, without the bindings that do nothing. The checker verifies it. Without an answer you get a warning (an error with `--require-answers`).
 
 ## Steps
 
@@ -58,7 +58,7 @@ Goals and rules are ordinary Prolog. The one difference is that `|` is not an op
 | `\| fails` | the branch fails, reason not stated (accepted wherever a reason would be) |
 | `@name` | in place of a child: the rest of the tree is written separately (see below) |
 
-A node whose goal is not `true` must end in one of the steps that continue the tree, or in a failure. A failure has to say so: a node with no steps is an error.
+A node whose goal is not empty must end in one of the steps that continue the tree, or in a failure. A failure has to say so: a node with no steps is an error.
 
 ### Rules and unifiers
 

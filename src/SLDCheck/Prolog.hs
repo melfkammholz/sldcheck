@@ -3,6 +3,7 @@
 -- | Prolog terms: syntax, operator tables, parsing and printing.
 module SLDCheck.Prolog
   ( Term(..)
+  , emptyGoal
   , OpType(..)
   , OpTable
   , defaultOps
@@ -43,6 +44,12 @@ data Term
   deriving Eq
   -- 'Show' is a hand-written instance that prints Prolog syntax (see the end
   -- of this file).
+
+-- | The empty goal, written @?- .@ in a tree.  It is no term Prolog syntax
+--   can write (a compound without arguments), so it differs from @true@,
+--   which is a goal like any other.  It prints as nothing.
+emptyGoal :: Term
+emptyGoal = Compound "" []
 
 --------------------------------------------------------------------------------
 -- Operator table
@@ -378,6 +385,7 @@ render ops operand maxP t = case t of
   FloatLit x   -> show x
   StrLit s     -> quoteWith '"' s
   Atom a       -> atom a
+  Compound "" [] -> ""
   List [] Nothing    -> "[]"
   List [] (Just tl)  -> arg tl
   List xs tl   -> "[" ++ intercalate ", " (map arg xs)

@@ -13,7 +13,7 @@ export interface SldBinding {
 export interface SldNode {
   line: number;
   column: number;
-  /** The goal as Prolog, without `?-` and the dot. `true` is the empty goal. */
+  /** The goal as Prolog, without `?-` and the dot. The empty goal `?- .` is `''`. */
   goal: string;
   name: string | null;
   answer: SldBinding[] | null;
@@ -213,7 +213,7 @@ function boxSize(lines: string[], m: SldMetrics): { w: number; h: number } {
 }
 
 function measure(node: SldNode, m: SldMetrics): Measured {
-  const lines: SldBox['lines'] = wrapText(`?- ${node.goal}.`, m.maxChars).map((text) => ({ text, role: 'goal' as const }));
+  const lines: SldBox['lines'] = wrapText(node.goal === '' ? '?- .' : `?- ${node.goal}.`, m.maxChars).map((text) => ({ text, role: 'goal' as const }));
   if (node.answer) lines.push(...wrapSubst(node.answer, m.maxChars).map((text) => ({ text, role: 'answer' as const })));
   const { w, h } = boxSize(lines.map((l) => l.text), m);
 
@@ -284,7 +284,7 @@ function stubOf(step: SldStep): Stub {
 /** Puts the node with its centre at `cx` and its top at `y`. Returns the bottom of everything below it. */
 function place(n: Measured, cx: number, y: number, key: string, m: SldMetrics, out: SldLayout): number {
   const id = `${key}:${n.node.line}:${n.node.column}`;
-  const success = n.node.goal === 'true' && n.node.steps.length === 0;
+  const success = n.node.goal === '' && n.node.steps.length === 0;
   out.boxes.push({ id, kind: success ? 'success' : 'goal', x: cx - n.w / 2, y, w: n.w, h: n.h, lines: n.lines, name: n.node.name, line: n.node.line, column: n.node.column });
   let bottom = y + n.h;
   const childTop = y + n.h + n.gapY;

@@ -62,7 +62,7 @@ export class Checker {
     return outcomeOf(req.mode, out.result);
   }
 
-  /** The checker's version, as `--version` prints it (`0.5.0.0`). */
+  /** The checker's version, as `--version` prints it (`0.6.0.0`). */
   async version(): Promise<string> {
     const out = await this.enqueue({ version: true }, 'version', this.timeouts.tree);
     if (out === 'superseded') return this.version();

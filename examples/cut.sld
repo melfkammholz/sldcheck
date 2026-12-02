@@ -7,6 +7,6 @@
     | {C |-> bob}
     ?- !.                       @c
       | !
-      ?- true.                  {C |-> bob}
+      ?- .                      {C |-> bob}
     | pruned parent/2 #2        by @c
   | pruned first_child/2 #2     by @c

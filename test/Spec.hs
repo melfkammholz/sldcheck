@@ -111,10 +111,10 @@ treeQ = unlines
   , "  ?- p(X)."
   , "    | p(a)."
   , "    | {X |-> a}"
-  , "    ?- true.                    {X |-> a}"
+  , "    ?- .                        {X |-> a}"
   , "    | p(b)."
   , "    | {X |-> b}"
-  , "    ?- true.                    {X |-> b}" ]
+  , "    ?- .                        {X |-> b}" ]
 
 treeR :: String
 treeR = unlines
@@ -126,7 +126,7 @@ treeR = unlines
   , "    | {X |-> a}"
   , "    ?- !.                       @c"
   , "      | !"
-  , "      ?- true.                  {X |-> a}"
+  , "      ?- .                      {X |-> a}"
   , "    | pruned p/1 #2             by @c" ]
 
 treeNot :: String
@@ -136,7 +136,7 @@ treeNot = unlines
   , "  | {X1 |-> c}"
   , "  ?- \\+ p(c)."
   , "    | \\+ @t"
-  , "    ?- true.                    {}"
+  , "    ?- .                        {}"
   , ""
   , "?- p(c).                        @t"
   , "  | no rule" ]
@@ -151,7 +151,7 @@ treeNotFails = unlines
   , ""
   , "?- p(a).                        @t"
   , "  | p(a)."
-  , "  ?- true." ]
+  , "  ?- ." ]
 
 -- | The cut example with the part below the first step written separately.
 treeRefs :: String
@@ -167,7 +167,7 @@ treeRefs = unlines
   , ""
   , "?- !.                           @rest"
   , "  | !"
-  , "  ?- true.                      {X |-> a}" ]
+  , "  ?- .                          {X |-> a}" ]
 
 -- | A program with a loop, for a negation the solver cannot decide.
 progLoop :: String
@@ -179,9 +179,12 @@ cases =
   , ok "cut"                   progP treeR
   , ok "negation succeeds"     progP treeNot
   , ok "negation fails"        progP treeNotFails
+  , ok "true is a built-in"    progP "?- true.\n  | builtin\n  ?- .\n"
+  , ok "true after a literal"  progP "?- p(a), true.\n  | p(a).\n  ?- true.\n    | builtin\n    ?- .\n"
+  , bad "true is not the empty goal" progP "?- true.\n" ["E025"]
 
   -- branches
-  , bad "missing branch"       progP (replace "    | p(b).\n    | {X |-> b}\n    ?- true.                    {X |-> b}\n" "" treeQ) ["E022"]
+  , bad "missing branch"       progP (replace "    | p(b).\n    | {X |-> b}\n    ?- .                        {X |-> b}\n" "" treeQ) ["E022"]
   , bad "clauses out of order" progP (unlines
       [ "?- q(X)."
       , "  | q(X1) :- p(X1)."
@@ -189,10 +192,10 @@ cases =
       , "  ?- p(X)."
       , "    | p(b)."
       , "    | {X |-> b}"
-      , "    ?- true.                    {X |-> b}"
+      , "    ?- .                        {X |-> b}"
       , "    | p(a)."
       , "    | {X |-> a}"
-      , "    ?- true.                    {X |-> a}" ]) ["E021"]
+      , "    ?- .                        {X |-> a}" ]) ["E021"]
   , bad "branch without reason" progP (unlines
       [ "?- q(X)."
       , "  | q(X1) :- p(X1)."
@@ -226,38 +229,38 @@ cases =
 
   -- answers
   , bad "answer on an open node" progP (replace "?- p(X).\n" "?- p(X).   {X |-> a}\n" treeQ) ["E006"]
-  , bad "wrong answer"         progP (replace "?- true.                    {X |-> a}" "?- true.                    {X |-> b}" treeQ) ["E050"]
+  , bad "wrong answer"         progP (replace "?- .                        {X |-> a}" "?- .                        {X |-> b}" treeQ) ["E050"]
 
   -- cut
   , bad "pruned alternative not written" progP (replace "    | pruned p/1 #2             by @c\n" "" treeR) ["E022"]
-  , bad "pruned alternative drawn" progP (replace "    | pruned p/1 #2             by @c" "    | p(b).\n    | {X |-> b}\n    ?- !.\n      | !\n      ?- true.                  {X |-> b}" treeR) ["E033"]
-  , bad "pruned without a cut" progP (replace "    | p(b).\n    | {X |-> b}\n    ?- true.                    {X |-> b}" "    | pruned p/1 #2             by @c" treeQ) ["E030", "E002"]
-  , bad "pruned by a node that is no cut" progP (replace "?- true.                  {X |-> a}" "?- true.                  @d\n      {X |-> a}" (replace "by @c" "by @d" treeR)) ["E031"]
+  , bad "pruned alternative drawn" progP (replace "    | pruned p/1 #2             by @c" "    | p(b).\n    | {X |-> b}\n    ?- !.\n      | !\n      ?- .                      {X |-> b}" treeR) ["E033"]
+  , bad "pruned without a cut" progP (replace "    | p(b).\n    | {X |-> b}\n    ?- .                        {X |-> b}" "    | pruned p/1 #2             by @c" treeQ) ["E030", "E002"]
+  , bad "pruned by a node that is no cut" progP (replace "?- .                      {X |-> a}" "?- .                      @d\n      {X |-> a}" (replace "by @c" "by @d" treeR)) ["E031"]
   , bad "pruned by an unknown node" progP (replace "by @c" "by @zz" treeR) ["E002"]
   , bad "pruned: not an alternative" progP (replace "p/1 #2" "p/1 #3" treeR) ["E032", "E022"]
   , bad "pruned: wrong predicate" progP (replace "p/1 #2" "q/1 #1" treeR) ["E032"]
-  , bad "name used twice"      progP (replace "?- true.                  {X |-> a}" "?- true.                  @c\n      {X |-> a}" treeR) ["E001"]
+  , bad "name used twice"      progP (replace "?- .                      {X |-> a}" "?- .                      @c\n      {X |-> a}" treeR) ["E001"]
 
   -- negation
-  , bad "negation outcome: succeeds" progP (replace "| \\+ @t\n    ?- true.                    {}" "| \\+ @t fails" treeNot) ["E041"]
-  , bad "negation outcome: fails" progP (replace "| \\+ @t fails" "| \\+ @t\n    ?- true.                    {}" treeNotFails) ["E041"]
+  , bad "negation outcome: succeeds" progP (replace "| \\+ @t\n    ?- .                        {}" "| \\+ @t fails" treeNot) ["E041"]
+  , bad "negation outcome: fails" progP (replace "| \\+ @t fails" "| \\+ @t\n    ?- .                        {}" treeNotFails) ["E041"]
   , bad "negation without its tree" progP (unlines (take 7 (lines treeNot))) ["E002"]
   , bad "negation tree for another goal" progP (replace "?- p(c).                        @t" "?- p(d).                        @t" treeNot) ["E040"]
-  , bad "tree nobody refers to" progP (treeQ ++ "\n?- p(a).    @x\n  | p(a).\n  ?- true.\n") ["E003"]
-  , bad "tree without a name"  progP (treeQ ++ "\n?- p(a).\n  | p(a).\n  ?- true.\n") ["E004"]
+  , bad "tree nobody refers to" progP (treeQ ++ "\n?- p(a).    @x\n  | p(a).\n  ?- .\n") ["E003"]
+  , bad "tree without a name"  progP (treeQ ++ "\n?- p(a).\n  | p(a).\n  ?- .\n") ["E004"]
 
   -- references between trees
   , ok  "reference"           progP treeRefs
   , bad "unknown reference"   progP (replace "@rest\n    | pruned" "@nowhere\n    | pruned" treeRefs) ["E002"]
-  , bad "reference cycle"     progP (replace "  | !\n  ?- true.                      {X |-> a}" "  | !\n  @rest" treeRefs) ["E007"]
+  , bad "reference cycle"     progP (replace "  | !\n  ?- .                          {X |-> a}" "  | !\n  @rest" treeRefs) ["E007"]
   , bad "tree used twice"     progP (replace "    | pruned p/1 #2             by @rest" "    | pruned p/1 #2             by @rest\n  | r(X2) :- p(X2), !.\n  | {X2 |-> X}\n  @rest" treeRefs) ["E005"]
-  , bad "part and negation"   progP (replace "    ?- true.                    {}" "    @t" treeNot) ["E008"]
+  , bad "part and negation"   progP (replace "    ?- .                        {}" "    @t" treeNot) ["E008"]
   , bad "wrong goal in a referenced tree" progP (replace "?- !.                           @rest" "?- p(X).                        @rest" treeRefs) ["E020"]
-  , bad "unreferenced tree after a reference" progP (treeRefs ++ "\n?- p(a).    @x\n  | p(a).\n  ?- true.\n") ["E003"]
+  , bad "unreferenced tree after a reference" progP (treeRefs ++ "\n?- p(a).    @x\n  | p(a).\n  ?- .\n") ["E003"]
 
   -- more errors
   , bad "duplicate binding"    progP (replace "{X1 |-> X}" "{X1 |-> X, X1 |-> X}" treeQ) ["E018"]
-  , bad "clause used twice"    progP (replace "    | p(b).\n    | {X |-> b}\n    ?- true.                    {X |-> b}" "    | p(a).\n    | {X |-> a}\n    ?- true.                    {X |-> a}" treeQ) ["E023", "E022"]
+  , bad "clause used twice"    progP (replace "    | p(b).\n    | {X |-> b}\n    ?- .                        {X |-> b}" "    | p(a).\n    | {X |-> a}\n    ?- .                        {X |-> a}" treeQ) ["E023", "E022"]
   , bad "substitution on a cut" progP (replace "      | !\n" "      | !\n      | {}\n" treeR) ["E028"]
   , bad "wrong answer after a built-in" "t(X) :- X = 1.\n" (unlines
       [ "?- t(Y)."
@@ -266,24 +269,24 @@ cases =
       , "  ?- Y = 1."
       , "    | builtin"
       , "    | {Y |-> 1}"
-      , "    ?- true.   {Y |-> 2}" ]) ["E050"]
+      , "    ?- .       {Y |-> 2}" ]) ["E050"]
   , bad "negation tree used twice" progP (unlines
       [ "?- \\+ p(c), \\+ p(c)."
       , "  | \\+ @t"
       , "  ?- \\+ p(c)."
       , "    | \\+ @t"
-      , "    ?- true.                    {}"
+      , "    ?- .                        {}"
       , ""
       , "?- p(c).                        @t"
       , "  | no rule" ]) ["E005"]
   , bad "negation names a node inside a tree" progP (replace "| \\+ @t\n" "| \\+ @n1\n" (replace "?- \\+ p(c).\n" "?- \\+ p(c).   @n1\n" treeNot)) ["E040"]
-  , bad "negation tree contradicts the step" progP (replace "?- p(c).                        @t\n  | no rule" "?- p(c).                        @t\n  | p(a).\n  ?- true." treeNot) ["E042"]
+  , bad "negation tree contradicts the step" progP (replace "?- p(c).                        @t\n  | no rule" "?- p(c).                        @t\n  | p(a).\n  ?- ." treeNot) ["E042"]
   , bad "builtin fails but is drawn as a step" "t :- 1 > 2.\n" (unlines
       [ "?- t."
       , "  | t :- 1 > 2."
       , "  ?- 1 > 2."
       , "    | builtin"
-      , "    ?- true." ]) ["E026"]
+      , "    ?- ." ]) ["E026"]
   , bad "builtin succeeds but is drawn as failing" "t :- 2 > 1.\n" (unlines
       [ "?- t."
       , "  | t :- 2 > 1."
@@ -301,17 +304,17 @@ cases =
       , "      | !"
       , "      ?- !.                     @second"
       , "        | !"
-      , "        ?- true.                {X |-> a}"
+      , "        ?- .                    {X |-> a}"
       , "    | pruned p/1 #2             by @second" ]) ["E031"]
 
   -- warnings
-  , Case "answer not stated"   progP (replace "?- true.                    {X |-> a}" "?- true." treeQ) (Clean ["W004"])
-  , Case "answer required"     progP (replace "?- true.                    {X |-> a}" "?- true." treeQ) (Required ["E051"])
+  , Case "answer not stated"   progP (replace "?- .                        {X |-> a}" "?- ." treeQ) (Clean ["W004"])
+  , Case "answer required"     progP (replace "?- .                        {X |-> a}" "?- ." treeQ) (Required ["E051"])
   , Case "binding that does nothing" progP (replace "{X1 |-> X}" "{X1 |-> X, X |-> X}" treeQ) (Clean ["W005"])
   , Case "predicate without clauses" progP "?- z(1).\n  | no rule\n" (Clean ["W002"])
   , Case "control construct"   progP "?- (p(a) ; p(b)).\n" (Clean ["W001"])
   , Case "built-in raises an error" progP "?- X > 1.\n" (Clean ["W003"])
-  , Case "negation the solver cannot decide" progLoop "?- n.\n  | n :- \\+ loop.\n  ?- \\+ loop.\n    | \\+ @t\n    ?- true.\n\n?- loop.   @t\n  | loop :- loop.\n  ?- loop.\n    | fails\n" (Warns ["W006"])
+  , Case "negation the solver cannot decide" progLoop "?- n.\n  | n :- \\+ loop.\n  ?- \\+ loop.\n    | \\+ @t\n    ?- .\n\n?- loop.   @t\n  | loop :- loop.\n  ?- loop.\n    | fails\n" (Warns ["W006"])
 
   -- syntax
   , Case "reference not aligned" progP "?- q(X).\n  | q(X1) :- p(X1).\n   @rest\n" SyntaxError
@@ -527,9 +530,9 @@ runSolverCase (name, prog, query) = do
 -- | Cases run with anonymous variables allowed: program, tree, error codes.
 anonCases :: [(String, String, String, [String])]
 anonCases =
-  [ ("_ in a rule needs no binding", "p(a, _).\n", "?- p(X, Y).\n  | p(a, _).\n  | {X |-> a}\n  ?- true.                      {X |-> a}\n", [])
-  , ("_ in a rule, wrong answer", "p(a, _).\n", "?- p(X, Y).\n  | p(a, _).\n  | {X |-> a}\n  ?- true.                      {X |-> a, Y |-> b}\n", ["E050"])
-  , ("_ in the query", "p(a, _).\np(c, _).\n", "?- p(X, _).\n  | p(a, _).\n  | {X |-> a}\n  ?- true.                      {X |-> a}\n  | p(c, _).\n  | {X |-> c}\n  ?- true.                      {X |-> c}\n", [])
+  [ ("_ in a rule needs no binding", "p(a, _).\n", "?- p(X, Y).\n  | p(a, _).\n  | {X |-> a}\n  ?- .                          {X |-> a}\n", [])
+  , ("_ in a rule, wrong answer", "p(a, _).\n", "?- p(X, Y).\n  | p(a, _).\n  | {X |-> a}\n  ?- .                          {X |-> a, Y |-> b}\n", ["E050"])
+  , ("_ in the query", "p(a, _).\np(c, _).\n", "?- p(X, _).\n  | p(a, _).\n  | {X |-> a}\n  ?- .                          {X |-> a}\n  | p(c, _).\n  | {X |-> c}\n  ?- .                          {X |-> c}\n", [])
   , ("_ in a goal below", "q(X) :- p(X, Y), r(Y).\np(a, b).\nr(b).\n", unlines
       [ "?- q(X)."
       , "  | q(X1) :- p(X1, Y1), r(Y1)."
@@ -540,7 +543,7 @@ anonCases =
       , "    ?- r(b)."
       , "      | r(b)."
       , "      | {}"
-      , "      ?- true.                  {X |-> a}" ], [])
+      , "      ?- .                      {X |-> a}" ], [])
   , ("_ stands for the wrong term", "p(a).\nq(X) :- p(X).\n", "?- q(X).\n  | q(X1) :- p(X1).\n  | {X1 |-> X}\n  ?- r(_).\n", ["E020", "E022", "E025"])
   ]
 

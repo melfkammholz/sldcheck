@@ -112,18 +112,19 @@ applySub s = go
     go (List xs tl)    = List (map go xs) (fmap go tl)
     go t               = t
 
--- | The literals of a goal (a conjunction).  The goal @true@ is the empty goal.
+-- | The literals of a goal (a conjunction); none for 'emptyGoal'.
 goalLits :: Term -> [Term]
-goalLits (Atom "true") = []
-goalLits t             = flatten t
+goalLits t
+  | t == emptyGoal = []
+  | otherwise      = flatten t
 
 flatten :: Term -> [Term]
 flatten (Compound "," [a, b]) = flatten a ++ flatten b
 flatten t                     = [t]
 
--- | Build a goal; the empty goal is @true@.
+-- | Build a goal; no literals give 'emptyGoal'.
 goalFromLits :: [Term] -> Term
-goalFromLits []  = Atom "true"
+goalFromLits []  = emptyGoal
 goalFromLits ls  = foldr1 (\a b -> Compound "," [a, b]) ls
 
 -- | Head and body literals of a clause (a fact has an empty body).

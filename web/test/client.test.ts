@@ -15,7 +15,7 @@ class FakeWorker implements WorkerLike {
     this.terminated = true;
   }
   /** Answers the last request with what `--tree` prints for an empty tree. */
-  answer(stdout = '{"version":"0.5.0.0","tree":null,"negations":[],"diagnostics":[]}', code = 0): void {
+  answer(stdout = '{"version":"0.6.0.0","tree":null,"negations":[],"diagnostics":[]}', code = 0): void {
     const last = this.received.at(-1)!;
     this.onmessage?.({ data: { id: last.id, result: { code, stdout, stderr: '' } } } as MessageEvent<WorkerOut>);
   }
@@ -44,7 +44,7 @@ describe('Checker', () => {
     w.answer();
     expect((await a).kind).toBe('tree');
     expect(w.requests).toHaveLength(2);
-    w.answer('{"version":"0.5.0.0","diagnostics":[]}');
+    w.answer('{"version":"0.6.0.0","diagnostics":[]}');
     expect(await b).toEqual({ kind: 'findings', findings: [] });
   });
 
@@ -58,7 +58,7 @@ describe('Checker', () => {
     const w = workers[0]!;
     w.answer();
     await running;
-    w.answer('{"version":"0.5.0.0","diagnostics":[]}');
+    w.answer('{"version":"0.6.0.0","diagnostics":[]}');
     expect((await check).kind).toBe('findings');
     const last = w.requests.at(-1)!;
     expect('req' in last && last.req.tree).toBe('4');

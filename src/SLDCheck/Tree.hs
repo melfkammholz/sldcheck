@@ -24,7 +24,7 @@ type Subst = [(String, Term)]
 data Node = Node
   { nodePos    :: Pos
   , nodeName   :: Maybe String   -- ^ @\@c@, how other parts of the file refer to it
-  , nodeGoal   :: Term           -- ^ the goal; @true@ is the empty goal
+  , nodeGoal   :: Term           -- ^ the goal; 'emptyGoal' for @?- .@
   , nodeAnswer :: Maybe Subst    -- ^ the answer substitution written after the goal
   , nodeSteps  :: [Step]         -- ^ in the order they were written
   } deriving (Eq, Show)
