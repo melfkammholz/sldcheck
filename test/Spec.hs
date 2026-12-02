@@ -326,7 +326,8 @@ cases =
     bad n p t cs    = Case n p t (Includes cs)
 
 -- | Every @examples/NAME.sld@ with a @NAME.pl@ must be free of errors, except
---   the @NAME-broken.sld@ files (see 'brokenExample').
+--   the @NAME-broken.sld@ files (see 'brokenExample') and the @NAME-partial.sld@
+--   files, unfinished trees whose only errors are the missing branches (E022).
 exampleCases :: IO [Maybe String]
 exampleCases = do
   files <- listDirectory "examples"
@@ -336,9 +337,11 @@ exampleCases = do
     -- NAME-variant.sld uses the program of NAME
     prog <- readFile ("examples" </> (if own then base else takeWhile (/= '-') base) ++ ".pl")
     tree <- readFile ("examples" </> f)
+    let partial = "-partial.sld" `isSuffixOf` f
     pure $ case codes prog tree of
-      Right [] -> Nothing
-      other    -> Just ("examples/" ++ f ++ ": " ++ show other)
+      Right [] | not partial -> Nothing
+      Right cs | partial, not (null cs), all (== "E022") cs -> Nothing
+      other -> Just ("examples/" ++ f ++ ": " ++ show other)
   where takeExtension' f = dropWhile (/= '.') f
 
 -- | @examples/ancestor-broken.sld@ has five marked mistakes.  The checker must

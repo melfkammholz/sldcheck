@@ -1,0 +1,119 @@
+@import '@fontsource-variable/fira-code';
+@import 'tailwindcss';
+
+/*
+ * From the workbook (`web/src/styles.css`): the colour tokens of its light and dark themes, the Tailwind names the
+ * tree view and the editor use, the base rules and the syntax colours. Dark applies with `data-theme="dark"` on
+ * <html>, which `src/lib/theme.ts` sets from the choice in the header (by default, the system setting).
+ */
+
+/* ───────────────────────── tokens ───────────────────────── */
+:root {
+  --paper: #f2f4f8;      /* app background */
+  --sheet: #fbfcfe;      /* panes */
+  --sunk: #e9edf4;       /* inset surfaces */
+  --ink: #1a2033;
+  --ink-2: #4a5470;
+  --ink-3: #66708d;
+  --line: #dde2ec;
+  --line-strong: #c6cddb;
+  --accent: #5a3fd0;
+  --accent-ink: #ffffff;
+  --accent-soft: #e9e5fb;
+  --done: #1e8e6e;
+  --done-soft: #dff3ec;
+  --review: #b87a0c;
+  --review-soft: #fbefd5;
+  --danger: #c2374a;
+  --danger-soft: #fbe3e7;
+  --warn: #a8700b;
+  --shadow: 0 8px 30px -8px rgb(26 32 51 / 0.25), 0 2px 6px -2px rgb(26 32 51 / 0.12);
+  --tok-keyword: #8a2bb5; --tok-type: #0b7a8f; --tok-string: #b24a1c; --tok-number: #2f6fde; --tok-def: #1a2033; --tok-op: #6a4bd8;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --paper: #0f121b;
+  --sheet: #151a26;
+  --sunk: #1b2130;
+  --ink: #e6e9f2;
+  --ink-2: #a7b0c8;
+  --ink-3: #8791ad;
+  --line: #262d3f;
+  --line-strong: #353e55;
+  --accent: #9b86ff;
+  --accent-ink: #12102a;
+  --accent-soft: #261f52;
+  --done: #3cc4a0;
+  --done-soft: #12332b;
+  --review: #e3a93a;
+  --review-soft: #3a2d10;
+  --danger: #ff7b8f;
+  --danger-soft: #3d1a22;
+  --warn: #e3b25a;
+  --shadow: 0 8px 30px -8px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --tok-keyword: #cf9bff; --tok-type: #5fd3e6; --tok-string: #f0a27b; --tok-number: #7db0ff; --tok-def: #e6e9f2; --tok-op: #b3a3ff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Fira Code Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-done: var(--done);
+  --color-done-soft: var(--done-soft);
+  --color-review: var(--review);
+  --color-review-soft: var(--review-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+}
+
+/* ───────────────────────── base ───────────────────────── */
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+@layer base {
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  input:focus-visible, textarea:focus-visible { outline: none; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+@layer components {
+  .wb-check { appearance: none; width: 1rem; height: 1rem; border: 1.5px solid var(--line-strong); border-radius: 4px; background: var(--sheet); cursor: pointer; display: inline-grid; place-content: center; transition: background-color 0.12s, border-color 0.12s; }
+  .wb-check:hover { border-color: var(--accent); }
+  .wb-check:checked { background: var(--accent); border-color: var(--accent); }
+  .wb-check:checked::after { content: ''; width: 4px; height: 8px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  .wb-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ───────────────────────── syntax colours ───────────────────────── */
+.tok-keyword { color: var(--tok-keyword); }
+.tok-type { color: var(--tok-type); }
+.tok-string { color: var(--tok-string); }
+.tok-number { color: var(--tok-number); }
+.tok-comment { color: var(--ink-3); font-style: italic; }
+.tok-def { color: var(--tok-def); }
+.tok-op { color: var(--tok-op); }

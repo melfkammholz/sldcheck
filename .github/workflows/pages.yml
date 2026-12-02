@@ -1,0 +1,108 @@
+# Builds the checker for WebAssembly and the page around it, tests both against the native build, and publishes the
+# page on GitHub Pages (https://<user>.github.io/sldcheck/). Pull requests are built and tested, not published.
+#
+# Repository settings: Pages, source "GitHub Actions".
+name: pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # ghc-wasm-meta flavour: the GHC the wasm build uses. The native build uses the same version.
+  FLAVOUR: '9.10'
+  GHC: '9.10.3'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Native GHC: `cabal test`, and the reference the wasm build is compared with.
+      - id: haskell
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ env.GHC }}
+          cabal-version: '3.14'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.haskell.outputs.cabal-store }}
+          key: cabal-${{ runner.os }}-${{ env.GHC }}-${{ hashFiles('sldcheck.cabal') }}
+          restore-keys: cabal-${{ runner.os }}-${{ env.GHC }}-
+
+      # The wasm toolchain, with its own cabal store inside (~/.ghc-wasm/.cabal).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.ghc-wasm
+          key: ghc-wasm-${{ runner.os }}-${{ env.FLAVOUR }}-${{ hashFiles('sldcheck.cabal') }}
+          restore-keys: ghc-wasm-${{ runner.os }}-${{ env.FLAVOUR }}-
+      - name: Install ghc-wasm-meta
+        run: |
+          if [[ ! -f ~/.ghc-wasm/env ]]; then
+            curl -fsSL https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta/-/raw/master/bootstrap.sh | sh
+          fi
+          # Its PATH is only sourced where it is needed (it brings its own Node, which must not shadow the one below).
+          source ~/.ghc-wasm/env
+          wasm32-wasi-ghc --version
+
+      # SWI-Prolog: the test suite compares the solver with it (and skips those cases without it).
+      - name: Install SWI-Prolog
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends swi-prolog-nox
+
+      - name: Native build and tests
+        run: |
+          cabal update
+          cabal build all
+          cabal test
+
+      - name: Build sldcheck.wasm
+        run: |
+          source ~/.ghc-wasm/env
+          wasm32-wasi-cabal update
+          scripts/build-wasm.sh web/public/sldcheck.wasm
+
+      - name: Compare the wasm build with the native one
+        run: |
+          source ~/.ghc-wasm/env
+          scripts/compare-wasm.sh web/public/sldcheck.wasm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Page
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -3,4 +3,4 @@
 module SLDCheck.Version (version) where
 
 version :: String
-version = "0.3.0.0"
+version = "0.5.0.0"

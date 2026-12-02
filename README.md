@@ -6,6 +6,8 @@ SLD trees show how Prolog answers a query: each node is a goal, each step is a r
 
 It was written to check the SLD trees students draw in a course on declarative programming. It has no notion of a grade: a tree is correct, or the diagnostics say what is not.
 
+**In the browser:** <https://melfkammholz.github.io/sldcheck/>. Write the program and the tree, see the tree drawn as you type, and press Check. The page runs this checker, compiled to WebAssembly, entirely in the browser; nothing is sent anywhere. It has the examples, the two flags, links to share a program and tree, and keeps your texts between visits.
+
 ## Build
 
 You need GHC and cabal (GHC 9.10 is what it is tested with).
@@ -15,6 +17,22 @@ cabal build
 cabal run sldcheck -- TREE.sld PROGRAM.pl
 cabal install          # puts sldcheck on your PATH
 ```
+
+### The web page
+
+The page is in [web/](web/) (Vite, React, CodeMirror). It needs the [ghc-wasm-meta](https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta) toolchain (`FLAVOUR=9.10`) and Node 26:
+
+```
+curl https://gitlab.haskell.org/haskell-wasm/ghc-wasm-meta/-/raw/master/bootstrap.sh | FLAVOUR=9.10 sh
+cd web
+npm install
+npm run wasm           # builds web/public/sldcheck.wasm (scripts/build-wasm.sh)
+npm run dev            # http://localhost:5173/sldcheck/
+npm test               # the wasm build against the native one, and the page's own tests
+npm run build          # the static page in web/dist
+```
+
+`scripts/compare-wasm.sh` runs every example through the native and the wasm build (under wasmtime) and checks that the output is identical. On every push to `main`, [.github/workflows/pages.yml](.github/workflows/pages.yml) runs all tests and publishes the page with GitHub Pages.
 
 ## Example
 
@@ -92,7 +110,7 @@ The program is read with its `op/3` directives, and the tree with the resulting 
 `sldcheck --tree TREE.sld` prints
 
 ```json
-{"version":"0.3.0.0","tree":Node,"negations":[Node],"diagnostics":[]}
+{"version":"0.5.0.0","tree":Node,"negations":[Node],"diagnostics":[]}
 ```
 
 `tree` is the query's tree, with every `@name` reference replaced by the tree it names, as if it had been written in one piece. `negations` are the other trees, the ones negations use, each with its `name`. For a syntax error `tree` is `null` and `diagnostics` has the error (exit status 2); the problems that references can have (an unknown name, a tree that contains itself) are there too, and the step keeps its `ref`.
@@ -183,6 +201,13 @@ src/SLDCheck/Version.hs     the version, which the tests keep equal to the cabal
 app/Main.hs                 the command line
 test/Spec.hs                cases, examples, comparison with swipl
 examples/                   programs and trees
+scripts/build-wasm.sh       builds sldcheck.wasm for the page
+scripts/compare-wasm.sh     the wasm build gives what the native build gives
+web/src/checker/            runs sldcheck.wasm in a Web Worker and reads its JSON
+web/src/sld/, components/   the drawing of the tree (from the workbook)
+web/src/editor/             CodeMirror, with Prolog and the notation
+web/src/App.tsx             the page
+.github/workflows/pages.yml tests, builds and publishes the page
 ```
 
 ## Tests

@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# built by `npm run wasm`
+public/sldcheck.wasm
