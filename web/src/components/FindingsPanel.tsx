@@ -30,7 +30,7 @@ export function FindingsPanel({ check, outdated, onSelect }: Props) {
   let summary: React.ReactNode;
   switch (check.status) {
     case 'idle':
-      summary = <span className="text-ink-3">Not checked yet. Press Check or Ctrl+Enter.</span>;
+      summary = <span className="text-ink-3">Not checked yet.</span>;
       break;
     case 'running':
       summary = (
@@ -57,11 +57,13 @@ export function FindingsPanel({ check, outdated, onSelect }: Props) {
 
   return (
     <section aria-label="Check results" className="flex h-full min-h-0 flex-col bg-sheet">
-      <h2 className="flex items-baseline gap-3 px-4 py-1.5 text-xs">
-        <span className="font-medium uppercase tracking-wide text-ink-3">Check</span>
-        <span aria-live="polite">{summary}</span>
+      <div className="flex items-center gap-3 px-4 py-1.5 text-xs">
+        <h2 className="font-medium uppercase tracking-wide text-ink-3">Check</h2>
+        <span aria-live="polite" className="flex items-center">
+          {summary}
+        </span>
         {outdated && (check.status === 'done' || check.status === 'failed') ? <span className="ml-auto text-ink-3">Edited since; check again to update.</span> : null}
-      </h2>
+      </div>
       {check.status === 'failed' ? <pre className="overflow-auto px-4 pb-2 font-mono text-xs whitespace-pre-wrap text-danger">{check.message}</pre> : null}
       {findings.length ? (
         <ul className={clsx('min-h-0 overflow-auto pb-1', outdated && 'opacity-55')}>

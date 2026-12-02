@@ -1,8 +1,9 @@
 import { EditorView } from '@codemirror/view';
-import { BookOpen, Check, Download, Link, Monitor, Moon, Sun } from 'lucide-react';
+import { BookOpen, Download, Play, Link, Monitor, Moon, Sun } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Checker, type Finding, type InputProblem } from './checker';
 import { FindingsPanel, type CheckState } from './components/FindingsPanel';
+import { IconButton } from './components/IconButton';
 import { Group, Panel } from './components/Panels';
 import { ResizeHandle } from './components/ResizeHandle';
 import type { Problem } from './components/SldTreeView';
@@ -200,32 +201,40 @@ export function App() {
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          onClick={runCheck}
+          title="Check the tree against the program (Ctrl+Enter)"
+          className="inline-flex items-center gap-1.5 rounded-md bg-accent py-1 pr-3 pl-2.5 text-[13px] font-medium text-accent-ink transition-opacity hover:opacity-90"
+        >
+          <Play className="size-4" aria-hidden /> Check
+        </button>
         <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Flag label="Allow _ in the tree" title="--allow-anonymous: goals and rules in the tree may use _; it need not appear in a substitution" checked={flags.allowAnonymous} onChange={(v) => setFlags({ ...flags, allowAnonymous: v })} />
-          <Flag label="Require answers" title="--require-answers: a proven node without its answer is an error, not a warning" checked={flags.requireAnswers} onChange={(v) => setFlags({ ...flags, requireAnswers: v })} />
-          <button
-            type="button"
-            onClick={runCheck}
-            title="Check the tree against the program (Ctrl+Enter)"
-            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1 text-[13px] font-medium text-accent-ink hover:opacity-90"
-          >
-            <Check className="size-4" aria-hidden /> Check
-          </button>
-          <div className="flex items-center gap-1">
-            <HeaderButton onClick={share} label="Copy a link to the program and the tree">
-              <Link className="size-4" aria-hidden /> Share
-            </HeaderButton>
-            <HeaderButton onClick={download} label="Download the tree as .sld">
-              <Download className="size-4" aria-hidden /> .sld
-            </HeaderButton>
-            <a href={`${REPO}/blob/main/NOTATION.md`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[13px] text-ink-2 hover:bg-sunk hover:text-ink">
-              <BookOpen className="size-4" aria-hidden /> Notation
-            </a>
-            <ThemeButton theme={theme} onChange={setTheme} />
-          </div>
           <span role="status" className="min-w-0 text-xs text-done">
             {notice}
           </span>
+          <Flag label="Allow _ in the tree" title="--allow-anonymous: goals and rules in the tree may use _; it need not appear in a substitution" checked={flags.allowAnonymous} onChange={(v) => setFlags({ ...flags, allowAnonymous: v })} />
+          <Flag label="Require answers" title="--require-answers: a proven node without its answer is an error, not a warning" checked={flags.requireAnswers} onChange={(v) => setFlags({ ...flags, requireAnswers: v })} />
+          {/* The icons' own inset makes up the rest of the header's padding on the right. */}
+          <div className="-mr-2 flex items-center">
+            <IconButton onClick={share} label="Copy a link to the program and the tree">
+              <Link className="size-4" aria-hidden />
+            </IconButton>
+            <IconButton onClick={download} label="Download the tree as .sld">
+              <Download className="size-4" aria-hidden />
+            </IconButton>
+            <a
+              href={`${REPO}/blob/main/NOTATION.md`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Notation"
+              title="Notation"
+              className="inline-flex size-8 items-center justify-center rounded-md text-ink-2 transition-colors hover:bg-sunk hover:text-ink"
+            >
+              <BookOpen className="size-4" aria-hidden />
+            </a>
+            <ThemeButton theme={theme} onChange={setTheme} />
+          </div>
         </div>
       </header>
       <main className="min-h-0 flex-1">
@@ -300,14 +309,6 @@ function Flag({ label, title, checked, onChange }: { label: string; title: strin
   );
 }
 
-function HeaderButton({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} title={label} aria-label={label} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[13px] text-ink-2 hover:bg-sunk hover:text-ink">
-      {children}
-    </button>
-  );
-}
-
 const THEME_ICON = { system: Monitor, light: Sun, dark: Moon };
 
 /** Goes round system, light and dark; shows the one chosen. */
@@ -315,9 +316,9 @@ function ThemeButton({ theme, onChange }: { theme: Theme; onChange: (t: Theme) =
   const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]!;
   const Icon = THEME_ICON[theme];
   return (
-    <HeaderButton onClick={() => onChange(next)} label={`Theme: ${theme} (switch to ${next})`}>
+    <IconButton onClick={() => onChange(next)} label={`Theme: ${theme} (switch to ${next})`}>
       <Icon className="size-4" aria-hidden />
-    </HeaderButton>
+    </IconButton>
   );
 }
 
